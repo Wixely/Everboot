@@ -39,6 +39,44 @@ using var service = new NfsService(catalog, options, status, NullLogger<NfsServi
 var checks = 0;
 try
 {
+    var lan = new LocalNetworkAddress("lan", "lan-id", IPAddress.Parse("192.0.2.10"), true);
+    var networkBridge = new LocalNetworkAddress("bridge", "bridge-id", IPAddress.Parse("198.51.100.10"), false);
+    Check(ServerAddressResolver.Select([networkBridge, lan], lan.Address, null) == lan, "route selects LAN instead of first Docker bridge");
+    Check(ServerAddressResolver.Select([networkBridge, lan], networkBridge.Address, "lan") == lan, "interface override wins over default route");
+    Check(ServerAddressResolver.Select([networkBridge, lan], null, "lan-id") == lan, "interface ID override works");
+    Check(ServerAddressResolver.Select([networkBridge, lan], null, null) == lan, "gateway fallback selects LAN");
+    Check(ServerAddressResolver.Select([networkBridge], null, null) == networkBridge, "single disconnected interface is usable");
+    Check(SelectionFails([networkBridge, lan with { HasGateway = false }], null), "ambiguous offline interfaces require an override");
+    Check(SelectionFails([], null), "missing addresses fail instead of advertising loopback");
+    Check(SelectionFails([lan], "missing"), "unknown interface override fails");
+    Check(SelectionFails([lan with { Address = IPAddress.Loopback }], null), "loopback is not auto-advertised");
+    Check(SelectionFails([lan with { Address = IPAddress.Parse("169.254.1.2") }], null), "link-local is not auto-advertised");
+    Check(SelectionFails([lan with { Address = IPAddress.IPv6Loopback }], null), "automatic selection remains IPv4");
+    var automatic = new EverbootOptions();
+    automatic.Tftp.BindAddress = "auto";
+    automatic.Nfs.BindAddress = "AUTO";
+    var resolutions = 0;
+    ServerAddressResolver.Apply(automatic, () => { resolutions++; return lan.Address; });
+    Check(resolutions == 1 && automatic.Dhcp.ServerAddress == lan.Address.ToString()
+        && automatic.Tftp.BindAddress == automatic.Dhcp.ServerAddress && automatic.Nfs.BindAddress == automatic.Dhcp.ServerAddress,
+        "DHCP, TFTP and NFS share one startup address resolution");
+    Check(automatic.Nfs.IsValid(), "auto NFS binding is resolved before validation");
+    var manual = new EverbootOptions();
+    manual.Dhcp.ServerAddress = "203.0.113.10";
+    manual.Tftp.BindAddress = "192.0.2.20";
+    manual.Nfs.BindAddress = "192.0.2.30";
+    ServerAddressResolver.Apply(manual, () => throw new Exception("Manual settings must not require detection"));
+    Check(manual.Dhcp.ServerAddress == "203.0.113.10" && manual.Tftp.BindAddress == "192.0.2.20" && manual.Nfs.BindAddress == "192.0.2.30",
+        "explicit advertisement and bind overrides are preserved independently");
+    manual.Tftp.BindAddress = "auto";
+    ServerAddressResolver.Apply(manual, () => lan.Address);
+    Check(manual.Dhcp.ServerAddress == "203.0.113.10" && manual.Tftp.BindAddress == lan.Address.ToString(),
+        "explicit advertised address does not become an automatic local bind");
+    var wildcard = new EverbootOptions();
+    ServerAddressResolver.Apply(wildcard, () => lan.Address);
+    Check(wildcard.Tftp.BindAddress == "0.0.0.0" && wildcard.Nfs.BindAddress == "0.0.0.0", "explicit wildcard bindings are preserved");
+    ServerAddressResolver.Apply(automatic, () => throw new Exception("Resolved settings must remain stable"));
+    Check(resolutions == 1, "resolved addresses stay stable for active transfers");
     if (OperatingSystem.IsWindows())
     {
         using var auth = new System.Net.Security.NegotiateAuthentication(new System.Net.Security.NegotiateAuthenticationClientOptions
@@ -138,6 +176,8 @@ try
         Check(!Directory.EnumerateFiles(cabOutput).Any(), "cabinet extraction skips files outside the whitelist");
     }
     var generator = new BootConfigGenerator(catalog, options);
+    var hostnameMenu = new BootConfigGenerator(catalog, Options.Create(automatic)).GenerateIpxeMenu("boot.example.test");
+    Check(hostnameMenu.Contains("nfsroot=192.0.2.10:"), "hostname-based menus use the same resolved address as DHCP and NFS");
     Check(DistroProfiles.Match("d-live 13.7.0 st", p => p == "live/filesystem.squashfs")?.Id == "debian-live", "current Debian Live volume label selects NFS-capable profile");
     Check(DistroProfiles.Match("d-live 13.7.0 st", _ => false) is null, "Debian Live label alone does not establish a live filesystem");
     var menu = generator.GenerateIpxeMenu("192.0.2.1:8080");
@@ -540,6 +580,11 @@ finally
 }
 
 void Check(bool condition, string message) { if (!condition) throw new Exception("FAIL: " + message); checks++; }
+static bool SelectionFails(LocalNetworkAddress[] addresses, string? name)
+{
+    try { ServerAddressResolver.Select(addresses, null, name); return false; }
+    catch (InvalidOperationException) { return true; }
+}
 void MakeIso(string path, string label, string dir, bool initrd)
 {
     var b = new CDBuilder { UseJoliet = true, VolumeIdentifier = label };

@@ -71,6 +71,7 @@ public static class Program
 
         builder.Services.AddOptions<EverbootOptions>()
             .Bind(builder.Configuration.GetSection(EverbootOptions.SectionName))
+            .PostConfigure<ILoggerFactory>((options, logs) => ServerAddressResolver.Configure(options, logs.CreateLogger("Everboot.Network")))
             .ValidateDataAnnotations()
             .Validate(o => o.Nfs.IsValid(), "NFS requires a numeric bind address, three distinct ports (1-65535), and 1-256 connections.")
             .ValidateOnStart();

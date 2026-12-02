@@ -50,8 +50,15 @@ services:
       # -----------------------------------------------------------------
 
       # Force the DHCP `siaddr` / iPXE chainload URL to a specific NIC IP.
-      # Auto-detected from the first non-loopback IPv4 if not set.
+      # Auto-detected from the IPv4 route if unset; ambiguous choices fail startup.
       # Everboot__Dhcp__ServerAddress: "192.168.1.10"
+
+      # Bind TFTP and NFS to that startup-selected local address. Numeric IP
+      # overrides and explicit 0.0.0.0 wildcard bindings remain supported.
+      # Everboot__Tftp__BindAddress: "auto"
+      # Everboot__Nfs__BindAddress: "auto"
+      # Select the PXE interface when it differs from the default route.
+      # Everboot__Network__InterfaceName: "eth0"
 
       # If your host already runs DHCP / SMB / iSCSI you'll get a bind clash.
       # Disable individual services rather than fight for the port:

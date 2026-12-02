@@ -28,6 +28,8 @@ internal sealed class EverbootOptions
 
     public HttpOptions Http { get; set; } = new();
 
+    public NetworkOptions Network { get; set; } = new();
+
     public TftpOptions Tftp { get; set; } = new();
 
     public DhcpOptions Dhcp { get; set; } = new();
@@ -39,6 +41,11 @@ internal sealed class EverbootOptions
     public NfsOptions Nfs { get; set; } = new();
 
     public BootMenuOptions Menu { get; set; } = new();
+}
+
+internal sealed class NetworkOptions
+{
+    public string? InterfaceName { get; set; }
 }
 
 internal sealed class HttpOptions

@@ -477,6 +477,25 @@ For a real deployment (Portainer, Compose, etc.) use the sample stack at [exampl
 
 ## Configuration
 
+Address detection runs once at startup. Leave `Everboot:Dhcp:ServerAddress` unset,
+empty, or `auto` to advertise the selected local IPv4 address. Set
+`Everboot:Tftp:BindAddress=auto` and `Everboot:Nfs:BindAddress=auto` to bind those
+services to that same address. Existing numeric IP overrides and wildcard
+bindings retain their behavior. A manual DHCP advertisement can differ from the
+local listener addresses.
+
+Detection uses the OS-selected IPv4 route, then a single gateway-bearing address
+or a single usable address. It excludes loopback and link-local addresses. If
+the choice is ambiguous or unavailable, startup fails with a configuration error.
+For a PXE LAN that differs from the default route, set
+`Everboot:Network:InterfaceName` to the interface name or ID. An unknown interface
+fails instead of falling back to another network. Numeric address overrides take
+precedence over automatic selection.
+
+NFS boot arguments use the resolved advertised address even when the HTTP menu
+is accessed through a hostname. Restart Everboot after an address change; it does
+not rebind listeners during active transfers.
+
 `appsettings.json` (or `Everboot__*` env vars):
 
 ```json
