@@ -1,0 +1,72 @@
+:root {
+    color-scheme: light;
+    --app-background: #f6f7f9;
+    --app-surface: #ffffff;
+    --app-surface-raised: #e9edf3;
+    --app-text: #171b24;
+    --app-muted: #526074;
+    --app-border: #b7c0cf;
+    --app-focus: #164cbd;
+    --app-danger: #ac1c2b;
+    --app-accent: #164cbd;
+}
+:root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --app-background: #101216;
+    --app-surface: #191d25;
+    --app-surface-raised: #252d39;
+    --app-text: #f2f4f8;
+    --app-muted: #aeb9ca;
+    --app-border: #68778c;
+    --app-focus: #8eb6ff;
+    --app-danger: #ff9aab;
+    --app-accent: #8eb6ff;
+}
+.app-appearance-selector { display: inline-flex; gap: .5rem; align-items: center; flex-wrap: wrap; font: inherit; }
+.app-appearance-selector select,
+#components-reconnect-modal button {
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    font: inherit;
+    background: var(--app-surface-raised);
+    color: var(--app-text);
+    border: 1px solid var(--app-border);
+    border-radius: .35rem;
+}
+.app-appearance-selector select:focus-visible,
+#components-reconnect-modal button:focus-visible { outline: 3px solid var(--app-focus); outline-offset: 3px; }
+#components-reconnect-modal {
+    max-width: min(28rem, calc(100vw - 2rem));
+    box-sizing: border-box;
+    padding: 1.5rem;
+    border: 1px solid var(--app-border);
+    border-radius: .6rem;
+    background: var(--app-surface);
+    color: var(--app-text);
+    font: 1rem/1.5 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+#components-reconnect-modal::backdrop { background: rgb(0 0 0 / 65%); }
+#components-reconnect-modal h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+.app-connection-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.app-diagnostics { margin-block: 1rem; padding: 1rem; border: 1px solid var(--app-border); border-radius: .5rem; background: var(--app-surface); color: var(--app-text); }
+.app-diagnostics summary { cursor: pointer; min-height: 2rem; }
+.app-diagnostics dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .5rem 1rem; }
+.app-diagnostics dt { color: var(--app-muted); }
+.app-diagnostics dd { margin: 0; overflow-wrap: anywhere; }
+#components-reconnect-modal .app-connecting,
+#components-reconnect-modal .app-retrying,
+#components-reconnect-modal .app-connection-failed,
+#components-reconnect-modal .app-connection-rejected,
+#components-reconnect-modal .app-connection-paused,
+#components-reconnect-modal .app-resume-failed { display: none; }
+#components-reconnect-modal.components-reconnect-show .app-connecting,
+#components-reconnect-modal.components-reconnect-retrying .app-retrying,
+#components-reconnect-modal.components-reconnect-failed .app-connection-failed,
+#components-reconnect-modal.components-reconnect-rejected .app-connection-rejected,
+#components-reconnect-modal.components-reconnect-paused .app-connection-paused,
+#components-reconnect-modal.components-reconnect-resume-failed .app-resume-failed { display: block; }
+#components-reconnect-modal:is(.components-reconnect-retrying, .components-reconnect-failed, .components-reconnect-rejected, .components-reconnect-paused, .components-reconnect-resume-failed) .app-connecting { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    #components-reconnect-modal, #components-reconnect-modal * { animation: none; transition: none; }
+}

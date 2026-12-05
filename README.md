@@ -355,8 +355,7 @@ These sections belong inside `Everboot`. Environment equivalents include
 `Everboot__Menu__OneClickBoot=false` to restore the per-image method submenu.
 Build the current source locally for Docker (`docker build -t everboot:dev .`).
 Host networking remains the supported deployment model. Normal .NET single-file
-publishing is retained; NativeAOT compatibility has not been established for the
-current dependencies.
+publishing is retained for server-side Blazor; NativeAOT is not used.
 
 ### Verification and next acceptance test
 
@@ -541,3 +540,6 @@ not rebind listeners during active transfers.
 ## License
 
 MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Appearance, reconnect states, health and runtime choices are documented in
+[Vendored application shell](docs/vendored-shell.md).

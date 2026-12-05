@@ -1,0 +1,60 @@
+{
+    "schemaVersion":  1,
+    "template":  "self-hosted-blazor",
+    "specification":  "0.4",
+    "sourceRevision":  "a356b8285f6cddd22502f995c8399c743085aa03",
+    "files":  [
+                  {
+                      "path":  ".gitattributes",
+                      "sha256":  "730a35ae3d558080083c3103d9ac8100c3f6561678092abe341701dfa331eb1d"
+                  },
+                  {
+                      "path":  "AppearanceHead.razor",
+                      "sha256":  "51d5bea6b0d812a28cb82e6efc0931d49551752cf11479623f88c6249537d236"
+                  },
+                  {
+                      "path":  "AppearanceSelector.razor",
+                      "sha256":  "4835a4490ec82ea3055b0597af9a40d58ac004406acd46ed644cd303e045927a"
+                  },
+                  {
+                      "path":  "ApplicationBuildIdentity.cs",
+                      "sha256":  "b105c7635a1d8546a7b48218bd85d28e637f394400c81f5633e6d017efcd6ec4"
+                  },
+                  {
+                      "path":  "ApplicationDiagnostics.razor",
+                      "sha256":  "3db80e7ffdf77d335425f1a97886244368b7f9c91b9a20b93dca335e6c7cfd6e"
+                  },
+                  {
+                      "path":  "BrowserIdentity.razor",
+                      "sha256":  "ee9c4504ad10b4a90564bb4f4a50fc5c2eca5fac6d82164b9ec3d94ba8fc7bcc"
+                  },
+                  {
+                      "path":  "ConnectionDialog.razor",
+                      "sha256":  "efb3c976cca8684a3351c431e52acaf4d3ffcabb9dfde3f7861e51c830f543fa"
+                  },
+                  {
+                      "path":  "LICENSE",
+                      "sha256":  "9d19a42b67a3c0ecf6efba76af77714d0c8da87a7fbf777414b352038dc4b6fe"
+                  },
+                  {
+                      "path":  "SelfHosted.AppShell.csproj",
+                      "sha256":  "8eb44bc29aa84b33883f15f71afb4d8b5c95bd107df52fec78418d0fa90d5d07"
+                  },
+                  {
+                      "path":  "_Imports.razor",
+                      "sha256":  "247a9559d8e65c64c59980e16e26f17581312ef1294d539524ebfbafa58259f7"
+                  },
+                  {
+                      "path":  "wwwroot/appearance.js",
+                      "sha256":  "ac7f57cd347f816741cd7b2958aedad14d0193445f1ccd0377108800b7f43b83"
+                  },
+                  {
+                      "path":  "wwwroot/connection.js",
+                      "sha256":  "08418906055a9a34c70ca7d135efdd72cc7ebaf91cdbf540865cbb8e63a31374"
+                  },
+                  {
+                      "path":  "wwwroot/shell.css",
+                      "sha256":  "a4ba627db5dc1007e39bbdd2e4de1b8b236e1668324b426de4dcc363662b68da"
+                  }
+              ]
+}

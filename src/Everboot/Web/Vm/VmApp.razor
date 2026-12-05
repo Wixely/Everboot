@@ -4,11 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <base href="/" />
+    <AppearanceHead StorageKey="Everboot.Appearance" />
+    <BrowserIdentity />
     <link rel="stylesheet" href="app.css" />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="InteractiveServer" />
 </head>
 <body>
     <VmLibrary @rendermode="InteractiveServer" />
-    <script src="_framework/blazor.web.js"></script>
+    <ConnectionDialog />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 </html>

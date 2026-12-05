@@ -1,0 +1,18 @@
+@namespace SelfHosted.AppShell
+<dialog id="components-reconnect-modal" data-nosnippet aria-labelledby="app-connection-title" aria-describedby="app-connection-status">
+    <h2 id="app-connection-title">Server connection</h2>
+    <div id="app-connection-status" role="status" aria-live="polite">
+        <p class="app-connecting">Connecting to the server…</p>
+        <p class="app-retrying">Trying again in <span id="components-seconds-to-next-attempt"></span> seconds…</p>
+        <p class="app-connection-failed">The server is unavailable. Retry when your connection returns.</p>
+        <p class="app-connection-rejected">This session has ended. Reload the page to continue.</p>
+        <p class="app-connection-paused">The server paused this session. Resume to continue.</p>
+        <p class="app-resume-failed">The session could not resume. Retry or reload the page.</p>
+    </div>
+    <div class="app-connection-actions">
+        <button type="button" class="app-connection-failed" data-connection-retry>Retry</button>
+        <button type="button" class="app-connection-paused app-resume-failed" data-connection-resume>Resume</button>
+        <button type="button" data-connection-reload>Reload page</button>
+    </div>
+</dialog>
+<script type="module" src="_content/SelfHosted.AppShell/connection.js"></script>

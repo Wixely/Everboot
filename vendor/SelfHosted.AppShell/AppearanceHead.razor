@@ -1,0 +1,11 @@
+@namespace SelfHosted.AppShell
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#101216" />
+<script src="_content/SelfHosted.AppShell/appearance.js" data-storage-key="@StorageKey" data-legacy-key="@LegacyStorageKey" data-allow-manual-override="@AllowManualOverride.ToString().ToLowerInvariant()"></script>
+<link rel="stylesheet" href="_content/SelfHosted.AppShell/shell.css" />
+
+@code {
+    [Parameter] public string StorageKey { get; set; } = "self-hosted-appearance";
+    [Parameter] public string? LegacyStorageKey { get; set; }
+    [Parameter] public bool AllowManualOverride { get; set; }
+}

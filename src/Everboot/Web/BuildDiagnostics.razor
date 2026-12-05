@@ -1,0 +1,21 @@
+@inject ManagementAccess Access
+<details class="app-build-diagnostics">
+    <summary>Application diagnostics</summary>
+    @if (Access.IsLocal || unlocked)
+    {
+        var identity = ApplicationBuildIdentity.FromAssembly(typeof(Program).Assembly);
+        <dl><dt>Version</dt><dd>@identity.Version</dd><dt>Source revision</dt><dd>@identity.SourceRevision</dd>
+            <dt>Build</dt><dd>@identity.BuildId</dd><dt>Runtime</dt><dd>@identity.Runtime</dd></dl>
+    }
+    else
+    {
+        <label>Management key<input type="password" @bind="managementKey" autocomplete="off" /></label>
+        <button type="button" @onclick="Unlock">Show diagnostics</button>
+        @if (rejected) { <p role="alert">The management key was not accepted.</p> }
+    }
+</details>
+@code {
+    private string? managementKey;
+    private bool unlocked, rejected;
+    private void Unlock() { unlocked = Access.CanChange(managementKey); rejected = !unlocked; managementKey = null; }
+}

@@ -13,7 +13,7 @@ licenses; full license text for each can be retrieved from the linked source.
 ## .NET Runtime and `Microsoft.Extensions.*`
 
 - Components: `Microsoft.Extensions.Hosting`, `Microsoft.Extensions.Logging`,
-  `Microsoft.Extensions.Configuration.Binder`, the .NET 10 base class library
+  `Microsoft.Extensions.Configuration.Binder`, the .NET 11 base class library
   and runtime.
 - Copyright (c) .NET Foundation and Contributors.
 - License: MIT — https://github.com/dotnet/runtime/blob/main/LICENSE.TXT

@@ -1,0 +1,20 @@
+@namespace SelfHosted.AppShell
+@using System.Reflection
+@using Microsoft.AspNetCore.Components.Authorization
+<AuthorizeView>
+    <Authorized>
+        <details class="app-diagnostics">
+            <summary>Application diagnostics</summary>
+            <dl>
+                <dt>Version</dt><dd>@Identity.Version</dd>
+                <dt>Source revision</dt><dd>@Identity.SourceRevision</dd>
+                <dt>Build identity</dt><dd>@Identity.BuildId</dd>
+                <dt>Runtime</dt><dd>@Identity.Runtime</dd>
+            </dl>
+        </details>
+    </Authorized>
+</AuthorizeView>
+@code {
+    [Parameter, EditorRequired] public Assembly ApplicationAssembly { get; set; } = default!;
+    private ApplicationBuildIdentity Identity => ApplicationBuildIdentity.FromAssembly(ApplicationAssembly);
+}

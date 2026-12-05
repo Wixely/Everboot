@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 
 namespace Everboot;
 
@@ -22,17 +23,31 @@ public static class Program
     public static async Task<int> Main(string[] args)
     {
         IHost? host = null;
+        ILogger? lifetimeLogger = null;
         try
         {
             if (args.FirstOrDefault() == "--client") return await Services.Vm.VmClient.RunAsync(args);
             if (args.FirstOrDefault() is "--prepare-win98" or "--prepare-win98-pxe") return Services.Vm.Win98Preparation.Run(args);
+            if (args.Contains("--healthcheck", StringComparer.Ordinal))
+            {
+                var configuration = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory)
+                    .AddJsonFile("appsettings.json", optional: true).AddEnvironmentVariables().Build();
+                int port = configuration.GetValue<int?>("Everboot:Http:Port") ?? 8080;
+                string address = configuration["Everboot:Http:BindAddress"] ?? "127.0.0.1";
+                if (address is "+" or "*" or "0.0.0.0" or "::") address = "127.0.0.1";
+                using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+                try { return (await probe.GetAsync(new UriBuilder("http", address, port, "/health/ready").Uri)).IsSuccessStatusCode ? 0 : 1; }
+                catch (HttpRequestException) { return 1; }
+                catch (OperationCanceledException) { return 1; }
+            }
             host = BuildHost(args);
 
-            var lifetimeLogger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Everboot");
+            lifetimeLogger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Everboot");
             HookProcessLevelHandlers(lifetimeLogger);
 
             lifetimeLogger.LogInformation("Everboot starting (pid {Pid})", Environment.ProcessId);
-            await host.RunAsync().ConfigureAwait(false);
+            await host.StartAsync().ConfigureAwait(false);
+            await host.WaitForShutdownAsync().ConfigureAwait(false);
             lifetimeLogger.LogInformation("Everboot stopped cleanly");
             return 0;
         }
@@ -42,10 +57,10 @@ public static class Program
         }
         catch (Exception ex)
         {
-            var logger = host?.Services.GetService<ILoggerFactory>()?.CreateLogger("Everboot");
-            if (logger is not null)
+            if (lifetimeLogger is not null)
             {
-                logger.LogCritical(ex, "Fatal error during startup or run");
+                try { lifetimeLogger.LogCritical(ex, "Fatal error during startup or run"); }
+                catch (ObjectDisposedException) { Console.Error.WriteLine($"FATAL: {ex}"); }
             }
             else
             {
@@ -67,6 +82,7 @@ public static class Program
             ContentRootPath = AppContext.BaseDirectory,
         });
 
+        builder.Host.UseWindowsService(options => options.ServiceName = "Everboot").UseSystemd();
         LoggingSetup.Configure(builder.Logging, builder.Environment);
 
         builder.Services.AddOptions<EverbootOptions>()
@@ -102,6 +118,19 @@ public static class Program
         var app = builder.Build();
         app.UseStaticFiles();
         app.UseAntiforgery();
+        app.MapStaticAssets();
+        app.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
+        app.MapGet("/health/ready", (BootCatalog catalog) =>
+        {
+            try
+            {
+                _ = Directory.EnumerateFiles(catalog.IsoDirectory).Take(1).ToArray();
+                _ = Directory.EnumerateFiles(catalog.TftpDirectory).Take(1).ToArray();
+                return Results.Ok(new { status = "ready" }) as IResult;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            { return Results.StatusCode(503); }
+        });
         static async Task ServePxe(HttpContext context) =>
             await context.RequestServices.GetRequiredService<HttpFileService>().HandleKestrelAsync(context);
         foreach (var pattern in new[] { "/boot.ipxe", "/boot.cfg", "/catalog.json", "/winpe/{**path}", "/isos/{**path}", "/iso/{**path}", "/dos-source/{**path}", "/files/{**path}" })

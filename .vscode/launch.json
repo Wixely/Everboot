@@ -47,7 +47,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build:pxe-probe",
-      "program": "${workspaceFolder}/tools/PxeProbe/bin/Debug/net10.0/PxeProbe.dll",
+      "program": "${workspaceFolder}/tools/PxeProbe/bin/Debug/net11.0/PxeProbe.dll",
       "args": ["${input:pxeIso}", "${input:pxeOutput}", "--ram", "1024"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
@@ -57,7 +57,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build:vm-probe",
-      "program": "${workspaceFolder}/tools/VmProbe/bin/Debug/net10.0/VmProbe.dll",
+      "program": "${workspaceFolder}/tools/VmProbe/bin/Debug/net11.0/VmProbe.dll",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     },
@@ -66,7 +66,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/src/Everboot/bin/Debug/net10.0/Everboot.dll",
+      "program": "${workspaceFolder}/src/Everboot/bin/Debug/net11.0/Everboot.dll",
       "args": ["--client", "http://localhost:8080"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
@@ -76,7 +76,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/src/Everboot/bin/Debug/net10.0/Everboot.dll",
+      "program": "${workspaceFolder}/src/Everboot/bin/Debug/net11.0/Everboot.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/Everboot",
       "stopAtEntry": false,
@@ -98,7 +98,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build:streaming-probe",
-      "program": "${workspaceFolder}/tools/StreamingProbe/bin/Debug/net10.0/StreamingProbe.dll",
+      "program": "${workspaceFolder}/tools/StreamingProbe/bin/Debug/net11.0/StreamingProbe.dll",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     },

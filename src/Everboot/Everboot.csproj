@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
+    <Version>1.1.0</Version>
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Everboot</RootNamespace>
     <AssemblyName>Everboot</AssemblyName>
     <Nullable>enable</Nullable>
@@ -23,6 +25,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../vendor/SelfHosted.AppShell/SelfHosted.AppShell.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="11.0.0" />
     <EmbeddedResource Include="Services/Vm/dos98.bin" LogicalName="Everboot.Dos98Boot" />
     <EmbeddedResource Include="Services/Vm/dosmbr.bin" LogicalName="Everboot.DosMbr" />
     <InternalsVisibleTo Include="StreamingProbe" />

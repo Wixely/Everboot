@@ -43,6 +43,7 @@ internal static class VmClient
         await using var app = builder.Build();
         app.UseStaticFiles();
         app.UseAntiforgery();
+        app.MapStaticAssets();
         app.MapRazorComponents<Web.Vm.VmApp>().AddInteractiveServerRenderMode();
         try
         {
