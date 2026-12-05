@@ -31,3 +31,7 @@ The vendored UI is pinned to a356b8285f6cddd22502f995c8399c743085aa03; the priva
 The published image passed cloned-state health, cookie/access, exact local appearance asset and restart checks before replacement. Browser checks cover live light/dark preferences, no-preference dark fallback and the retained-control policy. Actual clicks on the two preserved buttons pass. The shared connection dialog passes all six states in both themes at a mobile viewport. Daybreak, Stashographer and Monkeysphere Web suites pass 67, 222 and 264 tests respectively.
 
 No deployment work remains for this correction. Recommended next action: application maintainer to review release results; users should refresh existing tabs to load the updated shell. Previously documented platform limits remain.
+
+## Release packaging, 2026-12-05
+
+The legacy release flags disabled static web assets and extracted assemblies away from the external asset manifest. The resulting executable failed at startup. Release packaging now keeps static web assets enabled and uses the normal single-file layout. A published Windows package passed startup, native health, the rendered page, its fingerprinted framework script and all three shared shell assets. Linux release jobs perform the same startup and asset checks before packaging. The v1.1.0 workflow was cancelled; v1.1.1 carries the packaging correction. Existing deployed images are unchanged.

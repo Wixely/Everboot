@@ -84,11 +84,45 @@ jobs:
           -p:PublishSingleFile=true
           -p:EnableCompressionInSingleFile=${{ matrix.self_contained }}
           -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:IncludeAllContentForSelfExtract=true
           -p:IsTransformWebConfigDisabled=true
-          -p:StaticWebAssetsEnabled=false
           -p:DebugType=none
           -p:DebugSymbols=false
+
+      - name: Verify published Linux workspace
+        if: matrix.runtime_id == 'linux-x64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_root="$GITHUB_WORKSPACE/publish/${{ matrix.runtime_id }}-${{ matrix.package_type }}"
+          test -s "$package_root/Everboot.staticwebassets.endpoints.json"
+          export Everboot__DataDirectory="$RUNNER_TEMP/everboot-release-state"
+          export Everboot__Http__BindAddress=127.0.0.1 Everboot__Http__Port=61782
+          export Everboot__Tftp__BindAddress=127.0.0.1 Everboot__Tftp__Port=61783
+          export Everboot__Dhcp__Enabled=false Everboot__Iscsi__Enabled=false
+          export Everboot__Smb__Enabled=false Everboot__Nfs__Enabled=false
+          "$package_root/Everboot" > "$RUNNER_TEMP/everboot-release.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:61782/health/ready >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            cat "$RUNNER_TEMP/everboot-release.log"
+            exit 1
+          fi
+          "$package_root/Everboot" --healthcheck
+          curl -fsS http://127.0.0.1:61782/ > "$RUNNER_TEMP/everboot-release.html"
+          script_path="$(sed -n 's/.*src="\([^"]*_framework\/blazor[^"]*\)".*/\1/p' "$RUNNER_TEMP/everboot-release.html" | head -n1)"
+          test -n "$script_path"
+          curl -fsS "http://127.0.0.1:61782/${script_path#/}" >/dev/null
+          for asset in appearance.js connection.js shell.css; do
+            curl -fsS "http://127.0.0.1:61782/_content/SelfHosted.AppShell/$asset" >/dev/null
+          done
 
       - name: Package
         shell: bash
